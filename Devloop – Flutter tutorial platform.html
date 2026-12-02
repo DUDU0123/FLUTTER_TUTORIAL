@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Devloop – Flutter tutorials that run</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2f6;--surface:#fff;--ink:#14213d;--muted:#52607a;--line:#cfd8e3;
+  --accent:#54c5f8;--accent-ink:#14213d;--link:#2a6a98;--code:#0f1b33;--code-ink:#dbe6f5;
+  --k:#ffb703;--s:#8fd3a8;--f:#7cc0ff;--c:#7d8ba6;
+  --grid:rgba(20,33,61,.06);
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c1426;--surface:#131e36;--ink:#e8eef9;--muted:#9aa8c3;--line:#26344f;--link:#7cc0ff;--code:#070d1a;--grid:rgba(255,255,255,.04);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1426;--surface:#131e36;--ink:#e8eef9;--muted:#9aa8c3;--line:#26344f;--link:#7cc0ff;--code:#070d1a;--grid:rgba(255,255,255,.04);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.6 "Instrument Sans",system-ui,sans-serif;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.1;margin:0;letter-spacing:-.02em}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+.bar{display:flex;align-items:center;gap:20px;height:60px}
+.logo{font:800 1.35rem "Bricolage Grotesque",sans-serif;text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo i{width:22px;height:22px;border:3px solid var(--ink);border-radius:50%;position:relative;display:inline-block}
+.logo i::after{content:"";position:absolute;width:8px;height:8px;background:var(--accent);border-radius:50%;right:-6px;top:-5px;border:2px solid var(--bg)}
+nav{margin-left:auto;display:flex;gap:6px;align-items:center}
+nav a{text-decoration:none;padding:6px 12px;border-radius:8px;font-weight:500;color:var(--muted)}
+nav a:hover{color:var(--ink);background:var(--surface)}
+.tbtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer}
+.hero{display:grid;grid-template-columns:1fr 1.1fr;gap:48px;align-items:center;padding:72px 0 64px}
+.hero h1{font-size:clamp(2.4rem,5.5vw,4.2rem);font-weight:800}
+.hero p{font-size:1.15rem;color:var(--muted);max-width:46ch;margin:20px 0 28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;padding:12px 20px;border-radius:10px;font-weight:600;text-decoration:none;border:2px solid var(--ink)}
+.btn.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent-ink);box-shadow:4px 4px 0 var(--ink)}
+.btn.p:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 var(--ink)}
+.btn.s:hover{background:var(--surface)}
+.facts{display:flex;gap:28px;margin-top:32px;color:var(--muted);font-size:.95rem}
+.facts b{display:block;font:800 1.5rem "Bricolage Grotesque",sans-serif;color:var(--ink)}
+.editor{background:var(--code);color:var(--code-ink);border-radius:14px;border:2px solid var(--ink);box-shadow:8px 8px 0 var(--accent);overflow:hidden}
+.tabs{display:flex;background:rgba(255,255,255,.05);border-bottom:1px solid rgba(255,255,255,.1)}
+.tabs button{background:none;border:0;color:var(--c);font:500 .85rem "JetBrains Mono",monospace;padding:12px 16px;cursor:pointer;border-bottom:2px solid transparent}
+.tabs button[aria-selected="true"]{color:var(--code-ink);border-color:var(--accent)}
+pre{margin:0;padding:20px;font:400 .88rem/1.7 "JetBrains Mono",monospace;overflow-x:auto;min-height:230px}
+.k{color:var(--k)}.s{color:var(--s)}.f{color:var(--f)}.c{color:var(--c)}
+.out{border-top:1px solid rgba(255,255,255,.1);padding:12px 20px;font:400 .85rem "JetBrains Mono",monospace;color:var(--s)}
+.out span{color:var(--c)}
+section{padding:56px 0}
+.head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+.head h2{font-size:clamp(1.8rem,3.5vw,2.6rem)}
+.head p{color:var(--muted);margin:8px 0 0;max-width:52ch}
+.paths{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.path{background:var(--surface);border:2px solid var(--ink);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:12px}
+.path h3{font-size:1.4rem}
+.path p{margin:0;color:var(--muted)}
+.path ol{margin:4px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.path li{display:flex;gap:10px;align-items:center;font-size:.95rem}
+.path li::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);flex:none}
+.path li:first-child::before{background:var(--accent)}
+.path small{margin-top:auto;color:var(--muted)}
+.tools{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.search{flex:1 1 260px;padding:12px 14px;border-radius:10px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);font:inherit}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:8px 16px;font:500 .9rem "Instrument Sans",sans-serif;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;text-decoration:none;display:flex;flex-direction:column;gap:10px;border-left:6px solid var(--tc,var(--ink))}
+.card:hover{border-color:var(--ink);border-left-color:var(--tc,var(--ink))}
+.card h3{font-size:1.15rem;letter-spacing:-.01em}
+.card p{margin:0;color:var(--muted);font-size:.92rem}
+.meta{margin-top:auto;display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted)}
+.lvl{font-weight:600;color:var(--ink)}
+.empty{grid-column:1/-1;padding:32px;border:2px dashed var(--line);border-radius:12px;text-align:center;color:var(--muted)}
+.lesson{display:grid;grid-template-columns:260px 1fr;gap:32px;background:var(--surface);border:2px solid var(--ink);border-radius:14px;padding:28px}
+.lesson ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.lesson li button{width:100%;text-align:left;border:0;background:none;color:var(--muted);font:500 .95rem "Instrument Sans",sans-serif;padding:10px 12px;border-radius:8px;cursor:pointer}
+.lesson li button[aria-current="true"]{background:var(--accent);color:var(--accent-ink)}
+.lesson h3{font-size:1.6rem;margin-bottom:10px}
+.lesson article p{max-width:62ch;color:var(--muted)}
+.lesson code{font:500 .88em "JetBrains Mono",monospace;background:var(--bg);padding:2px 6px;border-radius:4px}
+.lesson .row{display:flex;gap:10px;margin-top:18px}
+.lc{background:var(--code);color:var(--code-ink);border-radius:10px;min-height:0;font-size:.85rem;margin-top:14px}
+.lc[hidden]{display:none}
+.prog{height:6px;background:var(--line);border-radius:3px;margin-bottom:16px}.prog i{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .2s}
+.lesson article p.goal{margin:0 0 6px;font-weight:500}
+.deep{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px}
+.deep div{border:1px solid var(--line);border-radius:10px;padding:14px;font-size:.92rem;color:var(--muted)}
+.deep b{display:block;color:var(--ink);margin-bottom:4px;font-family:"Bricolage Grotesque",sans-serif;font-size:1rem}
+.method{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 24px;padding:0;list-style:none;counter-reset:m}
+.method li{counter-increment:m;border-left:4px solid var(--accent);background:var(--surface);padding:12px 14px;border-radius:8px;font-size:.95rem}
+.method li::before{content:counter(m) ". ";font-weight:700}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.path li button{background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}
+.path li .mt{margin-left:auto;color:var(--muted);font-size:.85rem;white-space:nowrap}
+.tutor{display:grid;grid-template-columns:230px 1fr;gap:24px;align-items:end;margin-bottom:22px}
+.tutor svg{width:100%;height:auto;max-height:270px;overflow:visible}
+.board{background:var(--surface);border:2px solid var(--ink);border-radius:14px;padding:18px 20px 14px;position:relative;box-shadow:6px 6px 0 var(--accent);min-height:150px}
+.board::before{content:"";position:absolute;left:-12px;bottom:44px;width:20px;height:20px;background:var(--surface);border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg)}
+.bn{font:800 1.05rem "Bricolage Grotesque",sans-serif}
+.board p{margin:6px 0 14px;min-height:4.8em;font-size:1.02rem}
+.ctl{display:flex;gap:8px}
+#head{transform-origin:120px 110px;animation:bob 3s ease-in-out infinite}
+#arm{transform-origin:156px 124px;animation:point 2.4s ease-in-out infinite}
+.talk #arm{animation-duration:.9s}
+.blink{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+.mo{transform-box:fill-box;transform-origin:center}
+#tsvg:not(.talk) .mo{display:none}
+#tsvg.talk .sm{display:none}
+#tsvg.talk .mo{animation:talk .22s infinite alternate}
+@keyframes bob{50%{transform:translateY(-2px) rotate(1deg)}}
+@keyframes point{50%{transform:rotate(-10deg)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes talk{from{transform:scaleY(.25)}to{transform:scaleY(1.1)}}
+@media (prefers-reduced-motion:reduce){.tutor *{animation:none!important}}
+.news{background:var(--ink);color:var(--bg);border-radius:16px;padding:40px;display:flex;justify-content:space-between;gap:24px;align-items:center;flex-wrap:wrap}
+.news h2{font-size:1.8rem}.news p{margin:6px 0 0;opacity:.8}
+.news form{display:flex;gap:8px;flex-wrap:wrap}
+.news input{padding:12px 14px;border-radius:10px;border:0;font:inherit;min-width:240px}
+.news button{padding:12px 18px;border-radius:10px;border:0;background:var(--accent);color:#14213d;font:600 1rem inherit;cursor:pointer}
+.ok{width:100%;color:var(--accent);min-height:1.4em}
+footer{border-top:1px solid var(--line);padding:32px 0;color:var(--muted);font-size:.92rem;margin-top:32px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media (max-width:860px){
+  .hero,.lesson,.deep,.tutor{grid-template-columns:1fr}.tutor svg{max-width:170px}.board::before{display:none}.method{grid-template-columns:1fr 1fr}.paths{grid-template-columns:1fr}.hero{padding-top:40px}
+  nav a.h{display:none}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn.p{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <a class="logo" href="#top"><i></i>Devloop</a>
+  <nav aria-label="Main">
+    <a class="h" href="#paths">Learning paths</a><a class="h" href="#deep-dive">In-depth</a><a class="h" href="#library">Tutorials</a><a class="h" href="#lesson">Lesson</a>
+    <button class="tbtn" id="theme" aria-label="Toggle color theme">Theme</button>
+  </nav>
+</div></header>
+
+<main id="top">
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <h1>Learn Flutter by building real apps.</h1>
+      <p>Short, hands-on tutorials for Dart and Flutter. Every lesson ends with a working screen on your emulator or phone.</p>
+      <div class="cta"><a class="btn p" href="#library">Browse tutorials</a><a class="btn s" href="#paths">Pick a learning path</a></div>
+      <div class="facts"><div><b>90+</b>tutorials</div><div><b>5</b>platforms</div><div><b>Free</b>to read</div></div>
+    </div>
+    <div class="editor" aria-label="Code preview">
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <pre id="code" tabindex="0"></pre>
+      <div class="out" id="out"></div>
+    </div>
+  </div>
+</div>
+
+<section id="paths"><div class="wrap">
+  <div class="head"><div><h2>Learning paths</h2><p>Follow a route from first line to shipped project. Each path is ordered, so you always know what comes next.</p></div></div>
+  <div class="paths">
+    <div class="path"><h3>Flutter foundations</h3><p>From Dart basics to your first running app.</p>
+      <ol><li>Dart for programmers</li><li>Your first Flutter app</li><li>Layouts with Row and Column</li><li>Build a to-do app</li></ol><small>8 tutorials · about 6 hours</small></div>
+    <div class="path"><h3>Apps with real data</h3><p>Load data, manage state and sign users in.</p>
+      <ol><li>Fetch data from a REST API</li><li>Manage state with Provider</li><li>Firebase auth and Firestore</li><li>Build a notes app</li></ol><small>10 tutorials · about 9 hours</small></div>
+    <div class="path"><h3>Ship to the stores</h3><p>Test, polish and publish your app.</p>
+      <ol><li>Test widgets and logic</li><li>Animations made simple</li><li>Build a release bundle</li><li>Publish to Play Store and App Store</li></ol><small>6 tutorials · about 4 hours</small></div>
+  </div>
+</div></section>
+
+<section id="deep-dive"><div class="wrap">
+  <div class="head"><div><h2>In-depth learning</h2><p>Work through five modules in order. Every lesson has explained steps, code to type, a practice task, a common mistake and a recap.</p></div></div>
+  <ol class="method"><li>Read the step and the explanation.</li><li>Type the code yourself. Do not paste it.</li><li>Change a value and break it on purpose.</li><li>Finish the practice task without looking.</li></ol>
+  <div class="mods" id="mods"></div>
+</div></section>
+
+<section id="library"><div class="wrap">
+  <div class="head"><div><h2>Tutorial library</h2><p>Filter by topic or search by keyword.</p></div></div>
+  <div class="tools">
+    <input class="search" id="q" type="search" placeholder="Search tutorials, for example “state” or “animation”" aria-label="Search tutorials">
+    <div class="chips" id="chips" role="group" aria-label="Filter by topic"></div>
+  </div>
+  <div class="grid" id="grid" aria-live="polite"></div>
+</div></section>
+
+<section id="lesson"><div class="wrap">
+  <div class="head"><div><h2 id="lt">Lesson</h2><p id="ld"></p></div></div>
+  <div class="tutor">
+    <svg id="tsvg" viewBox="0 0 240 270" role="img" aria-label="Cartoon tutor named Dev teaching">
+      <ellipse cx="120" cy="260" rx="72" ry="8" fill="#000" opacity=".12"/>
+      <rect x="92" y="196" width="24" height="58" rx="6" fill="#26324f"/><rect x="124" y="196" width="24" height="58" rx="6" fill="#26324f"/>
+      <ellipse cx="100" cy="256" rx="19" ry="8" fill="#14213d"/><ellipse cx="140" cy="256" rx="19" ry="8" fill="#14213d"/>
+      <rect x="62" y="118" width="18" height="70" rx="9" fill="#2a6a98" transform="rotate(8 71 122)"/><circle cx="62" cy="192" r="9" fill="#f2c9a0"/>
+      <rect x="76" y="108" width="88" height="96" rx="22" fill="#2a6a98"/><path d="M104 108 L120 130 L136 108Z" fill="#e8eef9"/>
+      <rect x="104" y="150" width="32" height="22" rx="6" fill="#54c5f8"/><text x="120" y="166" font-size="12" font-family="monospace" font-weight="700" text-anchor="middle" fill="#14213d">&lt;/&gt;</text>
+      <g id="arm"><rect x="150" y="116" width="62" height="18" rx="9" fill="#2a6a98" transform="rotate(-20 156 125)"/><circle cx="211" cy="105" r="10" fill="#f2c9a0"/></g>
+      <g id="head">
+        <circle cx="84" cy="76" r="7" fill="#f2c9a0"/><circle cx="156" cy="76" r="7" fill="#f2c9a0"/>
+        <circle cx="120" cy="72" r="36" fill="#f2c9a0"/>
+        <path d="M83 68 Q80 28 122 32 Q162 30 157 68 Q146 46 120 48 Q96 46 83 68Z" fill="#3b2a20"/>
+        <circle cx="104" cy="74" r="11" fill="#fff" fill-opacity=".55" stroke="#14213d" stroke-width="3"/><circle cx="136" cy="74" r="11" fill="#fff" fill-opacity=".55" stroke="#14213d" stroke-width="3"/><path d="M115 74 H125" stroke="#14213d" stroke-width="3"/>
+        <g class="blink"><circle cx="104" cy="74" r="3.5" fill="#14213d"/><circle cx="136" cy="74" r="3.5" fill="#14213d"/></g>
+        <path d="M95 59 Q104 54 113 58 M127 58 Q136 54 145 59" stroke="#3b2a20" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M120 78 Q124 86 118 87" stroke="#d9a77c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path class="sm" d="M106 93 Q120 105 134 93" stroke="#14213d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <ellipse class="mo" cx="120" cy="96" rx="9" ry="6" fill="#7a2c2c"/>
+      </g>
+    </svg>
+    <div class="board"><div class="bn">Dev, your tutor</div><p id="bt" aria-live="off"></p>
+      <div class="ctl"><button class="tbtn" id="replay">Replay</button><button class="tbtn" id="listen">Listen</button></div></div>
+  </div>
+  <div class="lesson">
+    <ul id="steps"></ul>
+    <article><div class="prog"><i id="pg"></i></div><p class="goal" id="gl"></p><h3 id="st"></h3><div id="sb"></div><pre class="lc" id="sc" tabindex="0"></pre>
+      <div class="row"><button class="btn s" id="prev" style="background:none;color:inherit;cursor:pointer">Previous step</button><button class="btn p" id="next" style="cursor:pointer">Next step</button></div><div class="deep" id="dp"></div>
+    </article>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="news"><div><h2>New tutorials every Friday</h2><p>One email a week. No spam, unsubscribe anytime.</p></div>
+    <form id="nf"><label class="sr" for="em" style="position:absolute;left:-9999px">Email address</label><input id="em" type="email" required placeholder="you@example.com"><button type="submit">Subscribe</button><div class="ok" id="ok" role="status"></div></form>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap"><span>© 2026 Devloop. Tutorials are free to read and share.</span><span>Built for people who learn by doing.</span></div></footer>
+
+<script>
+const snippets={
+  Dart:{c:`<span class="k">void</span> <span class="f">main</span>() {
+  <span class="k">final</span> name = <span class="s">'Flutter'</span>;
+  <span class="k">var</span> tips = [<span class="s">'Widgets'</span>, <span class="s">'State'</span>];
+  <span class="f">print</span>(<span class="s">'Hello, $name!'</span>);
+}`,o:'Hello, Flutter!'},
+  Widget:{c:`<span class="k">class</span> <span class="f">Greeting</span> <span class="k">extends</span> <span class="f">StatelessWidget</span> {
+  <span class="f">@override</span>
+  <span class="f">Widget</span> <span class="f">build</span>(BuildContext context) {
+    <span class="k">return</span> <span class="f">Center</span>(
+      child: <span class="f">Text</span>(<span class="s">'Hello, Flutter!'</span>),
+    );
+  }
+}`,o:'A centered “Hello, Flutter!” label on screen'},
+  State:{c:`<span class="k">void</span> <span class="f">_increment</span>() {
+  <span class="f">setState</span>(() {
+    _count++;
+  });
+}
+
+<span class="f">ElevatedButton</span>(
+  onPressed: _increment,
+  child: <span class="f">Text</span>(<span class="s">'Taps: $_count'</span>),
+)`,o:'Each tap rebuilds the button: Taps: 1, Taps: 2, ...'},
+  Routing:{c:`<span class="k">final</span> router = <span class="f">GoRouter</span>(routes: [
+  <span class="f">GoRoute</span>(path: <span class="s">'/'</span>, builder: (c, s) =&gt; <span class="f">Home</span>()),
+  <span class="f">GoRoute</span>(path: <span class="s">'/lesson/:id'</span>, builder: lessonPage),
+]);
+
+context.<span class="f">go</span>(<span class="s">'/lesson/3'</span>);`,o:'Opens the lesson screen for id 3'}
+};
+const tabs=document.getElementById('tabs'),code=document.getElementById('code'),out=document.getElementById('out');
+function show(n){
+  [...tabs.children].forEach(b=>b.setAttribute('aria-selected',b.dataset.n===n));
+  code.innerHTML=snippets[n].c;out.innerHTML='<span>output </span>'+snippets[n].o.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+}
+Object.keys(snippets).forEach(n=>{const b=document.createElement('button');b.role='tab';b.textContent=n;b.dataset.n=n;b.onclick=()=>show(n);tabs.appendChild(b)});
+show('Dart');
+
+const T=[
+ ['Dart for programmers','Dart','Beginner',40,'Variables, classes, collections and functions in Dart.',[
+  ['Variables and types','Dart is statically typed but infers types. Use <code>final</code> for values set once and <code>const</code> for compile-time constants.',`var city = 'Kochi';\nfinal year = 2026;\nconst pi = 3.14159;\nint count = 0;`],
+  ['Functions and collections','Functions can take named parameters. Lists, sets and maps have handy methods like <code>map</code> and <code>where</code>.',`int square(int n) => n * n;\n\nvoid greet({required String name}) => print('Hi, $name');\n\nfinal evens = [1, 2, 3, 4].where((n) => n.isEven).toList();`],
+  ['Classes','Classes bundle data and behavior. The <code>this.</code> shorthand in a constructor assigns fields for you.',`class Lesson {\n  final String title;\n  final int minutes;\n  Lesson(this.title, this.minutes);\n}\n\nfinal l = Lesson('Dart basics', 40);`]]],
+ ['Null safety explained','Dart','Beginner',25,'Understand ? and ! so the compiler works for you.',[
+  ['Nullable and non-nullable types','A plain type can never hold null. Add <code>?</code> to allow it.',`String name = 'Asha';\nString? nickname; // may be null`],
+  ['Handle null safely','Use <code>?.</code>, <code>??</code> and a null check, after which Dart treats the value as non-null.',`print(nickname?.length);\nfinal shown = nickname ?? name;\nif (nickname != null) {\n  print(nickname.toUpperCase());\n}`],
+  ['Avoid the bang operator','<code>!</code> says you are sure a value is not null. If you are wrong, the app crashes, so prefer the checks above. Use <code>late</code> only when you set the value before reading it.',`late final String token;\n// token = await login();`]]],
+ ['Async and Futures in Dart','Dart','Intermediate',35,'Use async, await and streams without confusion.',[
+  ['Futures','A <code>Future</code> is a value that arrives later. Mark a function <code>async</code> and use <code>await</code> to wait for the result.',`Future<String> loadName() async {\n  await Future.delayed(Duration(seconds: 1));\n  return 'Flutter';\n}`],
+  ['Handle errors','Wrap awaits in <code>try</code> and <code>catch</code> so the screen can show a message when something fails.',`try {\n  final name = await loadName();\n  print(name);\n} catch (e) {\n  print('Failed: $e');\n}`],
+  ['Streams','A <code>Stream</code> delivers many values over time. Read one with <code>await for</code>.',`Stream<int> ticks() async* {\n  for (var i = 1; i <= 3; i++) {\n    yield i;\n  }\n}\n\nawait for (final t in ticks()) print(t);`]]],
+ ['Your first Flutter app','UI','Beginner',30,'Install Flutter, run on a device and use hot reload.',[
+  ['Install and create','Install the Flutter SDK, check your setup, then create a project.',`flutter doctor\nflutter create hello_app\ncd hello_app`],
+  ['Read main.dart','Every app starts at <code>main()</code> and passes a root widget to <code>runApp</code>.',`void main() {\n  runApp(const MaterialApp(\n    home: Scaffold(body: Center(child: Text('Hello'))),\n  ));\n}`],
+  ['Run and hot reload','Start the app on a device or emulator. Edit the text, save, and press <code>r</code> in the terminal to see the change at once.',`flutter run`]]],
+ ['Layouts with Row, Column and Stack','UI','Beginner',30,'Place widgets exactly where you want them.',[
+  ['Row and Column','Both lay out children in one direction. Use <code>mainAxisAlignment</code> and <code>crossAxisAlignment</code> to position them.',`Column(\n  mainAxisAlignment: MainAxisAlignment.center,\n  children: [Text('One'), Text('Two')],\n)`],
+  ['Expanded and spacing','Wrap a child in <code>Expanded</code> to fill leftover space. Use <code>SizedBox</code> and <code>Padding</code> for gaps.',`Row(children: [\n  Expanded(child: Text('Title')),\n  SizedBox(width: 8),\n  Icon(Icons.star),\n])`],
+  ['Stack','<code>Stack</code> layers widgets on top of each other. Place a child precisely with <code>Positioned</code>.',`Stack(children: [\n  Image.asset('assets/cover.png'),\n  Positioned(bottom: 8, left: 8, child: Text('Cover')),\n])`]]],
+ ['Scrolling lists with ListView','UI','Beginner',25,'Build fast, long lists with ListView.builder.',[
+  ['A simple ListView','For a short, fixed list, pass the children directly.',`ListView(children: [\n  ListTile(title: Text('Dart')),\n  ListTile(title: Text('Flutter')),\n])`],
+  ['ListView.builder','For long lists, build items only when they scroll into view.',`ListView.builder(\n  itemCount: items.length,\n  itemBuilder: (context, i) => ListTile(title: Text(items[i])),\n)`],
+  ['Dividers and taps','Use <code>ListView.separated</code> for dividers and <code>onTap</code> to react to taps.',`ListView.separated(\n  itemCount: items.length,\n  separatorBuilder: (_, __) => Divider(),\n  itemBuilder: (_, i) => ListTile(\n    title: Text(items[i]),\n    onTap: () => print(items[i]),\n  ),\n)`]]],
+ ['Animations made simple','UI','Intermediate',40,'Implicit animations, then controllers and tweens.',[
+  ['Implicit animations','Widgets like <code>AnimatedContainer</code> animate to new values on their own when you change them with <code>setState</code>.',`AnimatedContainer(\n  duration: Duration(milliseconds: 300),\n  width: big ? 200 : 100,\n  color: big ? Colors.blue : Colors.teal,\n)`],
+  ['TweenAnimationBuilder','Animate any value between a start and an end without writing a controller.',`TweenAnimationBuilder<double>(\n  tween: Tween(begin: 0, end: 1),\n  duration: Duration(seconds: 1),\n  builder: (context, v, child) => Opacity(opacity: v, child: child),\n  child: Text('Fade in'),\n)`],
+  ['Explicit controllers','For repeating or interactive animations, use an <code>AnimationController</code> in a State that has <code>SingleTickerProviderStateMixin</code>. Always dispose it.',`late final c = AnimationController(\n  vsync: this,\n  duration: Duration(seconds: 2),\n)..repeat();\n\n@override\nvoid dispose() {\n  c.dispose();\n  super.dispose();\n}`]]],
+ ['Manage state with Provider','State','Intermediate',40,'Share data across screens without passing it down.',[
+  ['Add the package','Add <code>provider</code> to your project.',`flutter pub add provider`],
+  ['Create a notifier','Extend <code>ChangeNotifier</code> and call <code>notifyListeners</code> after every change.',`class Counter extends ChangeNotifier {\n  int value = 0;\n  void inc() {\n    value++;\n    notifyListeners();\n  }\n}`],
+  ['Provide and read','Wrap your app in <code>ChangeNotifierProvider</code>. Use <code>watch</code> to rebuild on change and <code>read</code> to call methods.',`runApp(ChangeNotifierProvider(\n  create: (_) => Counter(),\n  child: MyApp(),\n));\n\nfinal n = context.watch<Counter>().value;\ncontext.read<Counter>().inc();`]]],
+ ['Riverpod from scratch','State','Intermediate',50,'Providers, notifiers and testable app logic.',[
+  ['Set up','Add <code>flutter_riverpod</code> and wrap your app in <code>ProviderScope</code>.',`flutter pub add flutter_riverpod\n\nrunApp(ProviderScope(child: MyApp()));`],
+  ['Define a provider','Providers are declared once at the top level and read through a <code>ref</code>. A <code>StateProvider</code> suits simple values.',`final countProvider = StateProvider<int>((ref) => 0);`],
+  ['Use ConsumerWidget','Extend <code>ConsumerWidget</code> to get a <code>ref</code>. Watch to rebuild, and change the value through the notifier.',`class Home extends ConsumerWidget {\n  @override\n  Widget build(BuildContext context, WidgetRef ref) {\n    final n = ref.watch(countProvider);\n    return TextButton(\n      onPressed: () => ref.read(countProvider.notifier).state++,\n      child: Text('$n'),\n    );\n  }\n}`]]],
+ ['Navigate with go_router','State','Intermediate',30,'Named routes, parameters and deep links.',[
+  ['Define routes','Add <code>go_router</code> and describe each screen as a route. A <code>:id</code> segment becomes a parameter.',`final router = GoRouter(routes: [\n  GoRoute(path: '/', builder: (c, s) => HomePage()),\n  GoRoute(\n    path: '/lesson/:id',\n    builder: (c, s) => LessonPage(id: s.pathParameters['id']!),\n  ),\n]);`],
+  ['Use it in the app','Switch to <code>MaterialApp.router</code> and pass the router.',`MaterialApp.router(routerConfig: router);`],
+  ['Navigate','Call <code>go</code> to replace the stack, <code>push</code> to add a screen on top and <code>pop</code> to go back.',`context.go('/lesson/3');\ncontext.push('/lesson/4');\ncontext.pop();`]]],
+ ['Fetch data from a REST API','Data','Intermediate',35,'Call an API, parse JSON and show loading states.',[
+  ['Add http','Install the package, then import it in your file.',`flutter pub add http`],
+  ['Request and parse','Call the API, check the status code, then decode the JSON.',`final res = await http.get(Uri.parse('https://api.example.com/lessons'));\nif (res.statusCode == 200) {\n  final data = jsonDecode(res.body) as List;\n}`],
+  ['Show loading and errors','<code>FutureBuilder</code> gives you the loading, error and data states in one place.',`FutureBuilder<List>(\n  future: fetchLessons(),\n  builder: (context, snap) {\n    if (snap.hasError) return Text('Something went wrong');\n    if (!snap.hasData) return CircularProgressIndicator();\n    return Text('Lessons: ' + snap.data!.length.toString());\n  },\n)`]]],
+ ['Firebase auth and Firestore','Data','Advanced',55,'Sign users in and sync data in real time.',[
+  ['Connect your project','Create a Firebase project, then link it with the FlutterFire CLI.',`dart pub global activate flutterfire_cli\nflutterfire configure\nflutter pub add firebase_core firebase_auth cloud_firestore`],
+  ['Sign in','Initialize Firebase before <code>runApp</code>, then sign users in with email and password.',`await Firebase.initializeApp(\n  options: DefaultFirebaseOptions.currentPlatform,\n);\n\nawait FirebaseAuth.instance.signInWithEmailAndPassword(\n  email: email,\n  password: password,\n);`],
+  ['Save and listen','Write documents to Firestore and listen to changes as a stream. Set security rules before you launch.',`final notes = FirebaseFirestore.instance.collection('notes');\nawait notes.add({'text': 'Hello'});\nnotes.snapshots().listen((s) => print(s.docs.length));`]]],
+ ['Test widgets and logic','Release','Intermediate',35,'Unit tests and widget tests that catch regressions.',[
+  ['Unit tests','Put tests in the <code>test/</code> folder. Check plain Dart logic with <code>expect</code>.',`test('adds', () {\n  expect(2 + 2, 4);\n});`],
+  ['Widget tests','Pump a widget, find things on screen and tap them.',`testWidgets('counter increments', (tester) async {\n  await tester.pumpWidget(MaterialApp(home: Counter()));\n  await tester.tap(find.byType(ElevatedButton));\n  await tester.pump();\n  expect(find.text('1'), findsOneWidget);\n});`],
+  ['Run them','Run every test from the terminal, or add the same command to your CI pipeline.',`flutter test`]]],
+ ['Publish to Play Store and App Store','Release','Advanced',50,'Signing, release builds and store listings.',[
+  ['Set the app identity','Change the app name, application id and icon. Raise the version in <code>pubspec.yaml</code> for every release.',`version: 1.0.0+1`],
+  ['Android release','Create an upload keystore, reference it in <code>key.properties</code>, then build an app bundle.',`keytool -genkey -v -keystore upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload\nflutter build appbundle --release`],
+  ['iOS release and listings','Build an archive on a Mac and upload it with Xcode or Transporter. Prepare screenshots, a privacy policy and a description for both stores.',`flutter build ipa --release`]]]
+];
+const colors={Dart:'#0175c2',UI:'#54c5f8',State:'#f5a623',Data:'#5aa469',Release:'#9b6bd1'};
+let topic='All';
+const grid=document.getElementById('grid'),q=document.getElementById('q'),chips=document.getElementById('chips');
+['All','Dart','UI','State','Data','Release'].forEach(t=>{const b=document.createElement('button');b.className='chip';b.textContent=t;b.setAttribute('aria-pressed',t==='All');b.onclick=()=>{topic=t;[...chips.children].forEach(c=>c.setAttribute('aria-pressed',c===b));render()};chips.appendChild(b)});
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function render(){
+  const s=q.value.trim().toLowerCase();
+  const r=T.map((t,k)=>[t,k]).filter(([t])=>(topic==='All'||t[1]===topic)&&(!s||(t[0]+t[4]).toLowerCase().includes(s)));
+  grid.innerHTML=r.length?r.map(([t,k])=>`<a class="card" href="#lesson" data-i="${k}" style="--tc:${colors[t[1]]}"><h3>${esc(t[0])}</h3><p>${esc(t[4])}</p><div class="meta"><span class="lvl">${t[2]}</span><span>${t[5].length} steps · ${t[3]} min</span></div></a>`).join(''):'<div class="empty">No tutorials match yet. Clear the search or pick another topic.</div>';
+}
+q.oninput=render;render();
+
+const D=[
+ ['write typed Dart with variables, functions and classes.','Create a Book class with a title and a page count. Print every book over 200 pages from a list of five.','Using var everywhere. Give values clear types so errors show up early.','Dart infers types, but you stay in control with final, const and explicit types.'],
+ ['decide when a value may be null and handle it without crashes.','Write a function that takes a String? and returns it in uppercase, or “Guest” when it is null.','Adding ! to silence the compiler. It only moves the crash to runtime.','A type with ? needs a check or a default before you use it.'],
+ ['run slow work without freezing the app, and handle failures.','Write a function that waits 2 seconds, then returns a number or throws. Call it with try and catch.','Forgetting await, so you get a Future instead of the value.','await pauses one function, not the whole app.'],
+ ['create, run and edit a Flutter app with hot reload.','Change the app title and the centered text, hot reload, then add a second Text below the first.','Closing the app to see changes. Press r for hot reload instead.','Everything on screen is a widget, and runApp starts the widget tree.'],
+ ['arrange widgets with Row, Column, Expanded and Stack.','Build a profile header: an avatar on the left, a name and role in a column, and a star icon at the right edge.','Placing Expanded anywhere except directly inside a Row or Column.','Parents give constraints, children pick a size, parents set the position.'],
+ ['show long lists efficiently and respond to taps.','Show 100 numbers with ListView.builder and print the number when a row is tapped.','Passing 1,000 children to ListView instead of using the builder.','builder creates only the visible rows, so scrolling stays fast.'],
+ ['add smooth motion with implicit widgets, then controllers.','Make a box that grows and changes color on every tap using AnimatedContainer.','Forgetting to dispose an AnimationController, which leaks memory.','Start with implicit animations. Use controllers only when you need full control.'],
+ ['share and update state across screens.','Build a cart that shows its item count in the app bar and adds items from a second screen.','Calling context.watch inside a callback. Use context.read there.','watch to rebuild, read to act.'],
+ ['create and read providers, and keep logic out of widgets.','Make a counter with a StateProvider, then add a second provider that returns the doubled value.','Using ref.watch inside onPressed. Use ref.read for actions.','Providers describe data, and widgets only consume it.'],
+ ['set up routes, pass parameters and move between screens.','Add a list screen and a detail screen at /item/:id. Open the detail screen when a row is tapped.','Using push where go is needed, so the back stack keeps growing.','go replaces the location, push stacks a page on top.'],
+ ['load JSON from a server and show loading, error and data states.','Fetch a list from a public API and show it in a ListView with a spinner while it loads.','Skipping the status code check and parsing an error page as JSON.','Every network call ends in one of three states: loading, failure or success.'],
+ ['sign users in and sync data with Firestore.','Build a notes screen where a signed-in user adds notes and sees them update live.','Leaving Firestore in test mode, which leaves your data open to everyone.','Auth says who the user is, and security rules say what they may do.'],
+ ['write unit and widget tests and run them from the terminal.','Write one unit test for a function and one widget test that taps a button and checks the text.','Forgetting tester.pump after an action, so the screen has not updated yet.','Small, fast tests catch bugs before your users do.'],
+ ['prepare signed release builds and complete store listings.','Build a release app bundle, then list every asset the store page needs.','Losing the upload keystore. Back it up somewhere safe.','Releasing means signing, versioning and a complete store listing.']
+];
+const MD={Dart:['Language foundations','Learn the Dart features that Flutter code uses every day.'],UI:['Build interfaces','Compose layouts, lists and motion from widgets.'],State:['State and navigation','Decide where data lives and how screens react to it.'],Data:['Data and backends','Load, store and sync data with APIs and Firebase.'],Release:['Quality and release','Test your app and get it into users’ hands.']};
+let cur=0,i=0,tw,txt='',cu=null;
+const bt=document.getElementById('bt'),tsvg=document.getElementById('tsvg'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,ls=document.getElementById('listen');
+const plain=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent};
+function teach(t){
+  txt=t;cu=null;clearInterval(tw);if('speechSynthesis' in window)speechSynthesis.cancel();
+  if(reduce){bt.textContent=t;tsvg.classList.remove('talk');return}
+  bt.textContent='';let n=0;tsvg.classList.add('talk');
+  tw=setInterval(()=>{n+=2;bt.textContent=t.slice(0,n);if(n>=t.length){clearInterval(tw);tsvg.classList.remove('talk')}},30);
+}
+document.getElementById('replay').onclick=()=>teach(txt);
+if(!('speechSynthesis' in window))ls.hidden=true;
+ls.onclick=()=>{
+  if(speechSynthesis.speaking){cu=null;speechSynthesis.cancel();tsvg.classList.remove('talk');return}
+  clearInterval(tw);bt.textContent=txt;
+  const u=new SpeechSynthesisUtterance(txt);cu=u;
+  u.onstart=()=>{if(cu===u)tsvg.classList.add('talk')};
+  u.onend=u.onerror=()=>{if(cu===u)tsvg.classList.remove('talk')};
+  speechSynthesis.speak(u);
+};
+const steps=document.getElementById('steps'),st=document.getElementById('st'),sb=document.getElementById('sb'),sc=document.getElementById('sc');
+function openLesson(k){
+  cur=k;const t=T[k];
+  document.getElementById('lt').textContent=t[0];
+  document.getElementById('ld').textContent=t[2]+' · '+t[3]+' min · '+t[5].length+' steps';
+  document.getElementById('gl').textContent='Goal: '+D[k][0].replace(/^./,c=>c.toUpperCase());
+  document.getElementById('dp').innerHTML='<div><b>Practice task</b>'+esc(D[k][1])+'</div><div><b>Common mistake</b>'+esc(D[k][2])+'</div><div><b>Key takeaway</b>'+esc(D[k][3])+'</div>';
+  step(0,true);
+}
+function step(n,intro){
+  const L=T[cur][5];i=Math.max(0,Math.min(L.length-1,n));
+  steps.innerHTML=L.map((s,k)=>`<li><button data-k="${k}" ${k===i?'aria-current="true"':''}>${k+1}. ${esc(s[0])}</button></li>`).join('');
+  document.getElementById('pg').style.width=((i+1)/L.length*100)+'%';
+  st.textContent=L[i][0];sb.innerHTML='<p>'+L[i][1]+'</p>';
+  sc.textContent=L[i][2]||'';sc.hidden=!L[i][2];
+  document.getElementById('prev').disabled=i===0;
+  document.getElementById('next').textContent=i===L.length-1?'Next tutorial':'Next step';
+  teach((intro?'Hi, I’m Dev. Today we will learn to '+D[cur][0]+' ':'')+'Step '+(i+1)+': '+L[i][0]+'. '+plain(L[i][1]));
+}
+steps.onclick=e=>{const b=e.target.closest('button');if(b)step(+b.dataset.k)};
+grid.onclick=e=>{const c=e.target.closest('.card');if(c)openLesson(+c.dataset.i)};
+document.getElementById('prev').onclick=()=>step(i-1);
+document.getElementById('next').onclick=()=>{i===T[cur][5].length-1?openLesson((cur+1)%T.length):step(i+1)};
+openLesson(0);
+const mods=document.getElementById('mods');
+mods.innerHTML=Object.keys(MD).map((tp,n)=>{
+  const l=T.map((t,k)=>[t,k]).filter(([t])=>t[1]===tp),tot=l.reduce((a,[t])=>a+t[3],0);
+  return `<div class="path"><h3>Module ${n+1}: ${MD[tp][0]}</h3><p>${MD[tp][1]}</p><ol>${l.map(([t,k])=>`<li><button data-i="${k}">${esc(t[0])}</button><span class="mt">${t[3]} min</span></li>`).join('')}</ol><small>${l.length} lessons · about ${Math.round(tot/6)/10} hours</small></div>`}).join('');
+mods.onclick=e=>{const b=e.target.closest('button');if(b){openLesson(+b.dataset.i);document.getElementById('lesson').scrollIntoView()}};
+
+document.getElementById('nf').onsubmit=e=>{e.preventDefault();document.getElementById('ok').textContent='Subscribed. Check your inbox for a confirmation.';e.target.reset()};
+const root=document.documentElement;
+document.getElementById('theme').onclick=()=>{
+  const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+  root.dataset.theme=dark?'light':'dark';
+};
+</script>
+</body>
+</html>
